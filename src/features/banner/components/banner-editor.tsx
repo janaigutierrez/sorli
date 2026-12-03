@@ -10,7 +10,15 @@ import { mediaUrl } from "@/lib/media";
 import { saveBanner } from "../actions";
 import type { SiteBanner } from "../queries";
 
-const INTERVALS = [1, 2, 5, 10, 15, 30, 60, 180, 1440];
+/** Opcions de "torna a sortir cada…", en segons. */
+const INTERVALS = [5, 10, 15, 30, 45, 60, 120, 300, 600, 900, 1800, 3600, 10800, 86400];
+
+function formatInterval(s: number) {
+  if (s < 60) return `${s} s`;
+  if (s < 3600) return `${s / 60} min`;
+  if (s < 86400) return `${s / 3600} h`;
+  return "1 dia";
+}
 
 export function BannerEditor({ banner, userId }: { banner: SiteBanner; userId: string }) {
   const router = useRouter();
@@ -19,7 +27,7 @@ export function BannerEditor({ banner, userId }: { banner: SiteBanner; userId: s
   const [keepImage, setKeepImage] = useState(Boolean(banner.image_path));
   const [linkUrl, setLinkUrl] = useState(banner.link_url ?? "");
   const [altText, setAltText] = useState(banner.alt_text ?? "");
-  const [intervalMin, setIntervalMin] = useState(String(banner.interval_minutes));
+  const [intervalMin, setIntervalMin] = useState(String(banner.interval_seconds));
   const [active, setActive] = useState(banner.active);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
@@ -33,7 +41,7 @@ export function BannerEditor({ banner, userId }: { banner: SiteBanner; userId: s
       try {
         if (file) uploaded = await uploadImage(file, { bucket: "photos", userId, maxSide: 600, suffix: "banner" });
         const imagePath = uploaded ?? (keepImage ? banner.image_path : null);
-        const res = await saveBanner({ imagePath, linkUrl, altText, intervalMinutes: Number(intervalMin), active });
+        const res = await saveBanner({ imagePath, linkUrl, altText, intervalSeconds: Number(intervalMin), active });
         if (!res.ok) throw new Error(res.error);
         setFile(null);
         setMsg({ tone: "ok", text: "Banner desat. Els membres el veuran a la propera càrrega de pàgina." });
@@ -90,13 +98,13 @@ export function BannerEditor({ banner, userId }: { banner: SiteBanner; userId: s
         <div>
           <Label htmlFor="b-int">Torna a sortir cada</Label>
           <Select id="b-int" value={intervalMin} onChange={(e) => setIntervalMin(e.target.value)} className="w-auto">
-            {INTERVALS.map((m) => (
-              <option key={m} value={m}>
-                {m < 60 ? `${m} min` : m === 1440 ? "1 dia" : `${m / 60} h`}
+            {(INTERVALS.includes(Number(intervalMin)) ? INTERVALS : [...INTERVALS, Number(intervalMin)].sort((a, b) => a - b)).map((s) => (
+              <option key={s} value={s}>
+                {formatInterval(s)}
               </option>
             ))}
           </Select>
-          <p className="mt-0.5 text-xs text-tinta-suau">Després que algú el tanqui amb ✕.</p>
+          <p className="mt-0.5 text-xs text-tinta-suau">Després que algú el tanqui amb ✕. Cada cop surt en un lloc diferent de la pantalla 😈</p>
         </div>
         <Field label="Enllaç en clicar-lo (opcional)" name="link" type="url" placeholder="https://…" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} />
         <Field label="Text alternatiu (opcional)" name="alt" maxLength={200} value={altText} onChange={(e) => setAltText(e.target.value)} />

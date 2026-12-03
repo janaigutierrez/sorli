@@ -85,7 +85,7 @@ select pg_temp.expect_error('reassignar una notificació', $q$update public.noti
 select pg_temp.expect('A fa m''agrada a un comentari', '1', $q$with i as (insert into public.comment_likes (comment_id, user_id) values ('cccccccc-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-00000000000a') returning 1) select count(*)::text from i$q$);
 select pg_temp.expect_error('m''agrada a comentari en nom d''un altre', $q$insert into public.comment_likes (comment_id, user_id) values ('cccccccc-0000-0000-0000-000000000002', 'bbbbbbbb-0000-0000-0000-00000000000b')$q$);
 select pg_temp.expect('resposta de 3r nivell (fils)', '1', $q$with i as (insert into public.comments (post_id, author_id, parent_id, body) select post_id, author_id, id, 'nivell 3' from public.comments where id = 'cccccccc-0000-0000-0000-000000000002' returning 1) select count(*)::text from i$q$);
-select pg_temp.expect('admin edita el banner', 'true', $q$update public.site_banner set interval_minutes = 7 where id = 1 returning (interval_minutes = 7)::text$q$);
+select pg_temp.expect('admin edita el banner', 'true', $q$update public.site_banner set interval_seconds = 7 where id = 1 returning (interval_seconds = 7)::text$q$);
 
 -- ─── Admin ──────────────────────────────────────────────────────
 select pg_temp.expect('admin veu membres amb correu', '2', $q$select count(*)::text from public.admin_list_members() where email like '%@test.cat'$q$);

@@ -426,7 +426,7 @@ export type Database = {
           alt_text: string | null;
           id: number;
           image_path: string | null;
-          interval_minutes: number;
+          interval_seconds: number;
           link_url: string | null;
           updated_at: string;
           updated_by: string | null;
@@ -436,7 +436,7 @@ export type Database = {
           alt_text?: string | null;
           id?: number;
           image_path?: string | null;
-          interval_minutes?: number;
+          interval_seconds?: number;
           link_url?: string | null;
           updated_at?: string;
           updated_by?: string | null;
@@ -446,7 +446,7 @@ export type Database = {
           alt_text?: string | null;
           id?: number;
           image_path?: string | null;
-          interval_minutes?: number;
+          interval_seconds?: number;
           link_url?: string | null;
           updated_at?: string;
           updated_by?: string | null;

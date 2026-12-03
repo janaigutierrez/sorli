@@ -14,7 +14,7 @@ const bannerSchema = z.object({
     z.string().trim().max(2000).pipe(z.url({ protocol: /^https?$/, error: "L'enllaç ha de començar per https://" })),
   ]),
   altText: z.string().trim().max(200).transform((v) => v || null),
-  intervalMinutes: z.coerce.number().int().min(1).max(1440),
+  intervalSeconds: z.coerce.number().int().min(5).max(86400),
   active: z.boolean(),
 });
 
@@ -23,7 +23,7 @@ export async function saveBanner(input: z.input<typeof bannerSchema>): Promise<A
   const me = await requireAdmin();
   const parsed = bannerSchema.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Dades no vàlides.");
-  const { imagePath, linkUrl, altText, intervalMinutes, active } = parsed.data;
+  const { imagePath, linkUrl, altText, intervalSeconds, active } = parsed.data;
   if (imagePath && !isOwnStoragePath(imagePath, me.id)) {
     // Si ja era la imatge d'un altre admin, la deixem estar.
     const supabase = await createClient();
@@ -40,7 +40,7 @@ export async function saveBanner(input: z.input<typeof bannerSchema>): Promise<A
       image_path: imagePath,
       link_url: linkUrl,
       alt_text: altText,
-      interval_minutes: intervalMinutes,
+      interval_seconds: intervalSeconds,
       active,
       updated_by: me.id,
     })

@@ -19,7 +19,7 @@ export default async function MembersLayout({ children }: { children: ReactNode 
           imagePath={banner.image_path}
           linkUrl={banner.link_url}
           altText={banner.alt_text}
-          intervalMinutes={banner.interval_minutes}
+          intervalSeconds={banner.interval_seconds}
           version={banner.updated_at}
         />
       ) : null}

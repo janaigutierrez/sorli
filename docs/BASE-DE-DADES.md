@@ -12,6 +12,7 @@ Migracions a `supabase/migrations/`, en ordre.
 | `20261126000500_administracio` | ✅ aplicada |
 | `20261126000600_indexos_claus_foranes` | ✅ aplicada |
 | `20261204000700_fils_novetats_banner` | ✅ aplicada |
+| `20261204000800_banner_interval_segons` | ✅ aplicada |
 
 ## Taules (Fase 2)
 
