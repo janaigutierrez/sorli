@@ -52,7 +52,7 @@ export async function recentComments(limit = 40): Promise<RecentComment[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("comments")
-    .select("id, body, created_at, post_id, author:profiles(id, username, display_name, avatar_path)")
+    .select("id, body, created_at, post_id, author:profiles!comments_author_id_fkey(id, username, display_name, avatar_path)")
     .order("created_at", { ascending: false })
     .limit(limit)
     .returns<RecentComment[]>();

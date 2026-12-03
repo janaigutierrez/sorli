@@ -12,8 +12,8 @@ const POST_SELECT = `
   author:profiles!posts_author_id_fkey(${AUTHOR}),
   wall_owner:profiles!posts_wall_owner_id_fkey(${AUTHOR}),
   post_photos(position, photo:photos(id, storage_path)),
-  likes(user_id, user:profiles(username, display_name)),
-  comments(id, body, created_at, parent_id, author_id, author:profiles(${AUTHOR}), comment_likes(user_id, user:profiles(display_name)))
+  likes(user_id, user:profiles!likes_user_id_fkey(username, display_name)),
+  comments(id, body, created_at, parent_id, author_id, author:profiles!comments_author_id_fkey(${AUTHOR}), comment_likes(user_id, user:profiles!comment_likes_user_id_fkey(display_name)))
 `;
 
 export type CommentView = {
