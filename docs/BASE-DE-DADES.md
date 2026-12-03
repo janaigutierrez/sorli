@@ -11,6 +11,7 @@ Migracions a `supabase/migrations/`, en ordre.
 | `20261126000400_contingut_personal` | ✅ aplicada |
 | `20261126000500_administracio` | ✅ aplicada |
 | `20261126000600_indexos_claus_foranes` | ✅ aplicada |
+| `20261204000700_fils_novetats_banner` | ✅ aplicada |
 
 ## Taules (Fase 2)
 
@@ -61,6 +62,20 @@ Migracions a `supabase/migrations/`, en ordre.
 
 Totes: lectura per a membres actius; crear, editar i esborrar només el propietari (l'admin també pot esborrar).
 Les fotos de la wishlist i les portades pujades van al bucket `photos` (sufix `-wish` / `-cover`), però **no** a la taula `photos`, així que no surten a la galeria.
+
+## Taules (Fase 7)
+
+| Taula | Notes |
+|---|---|
+| `comment_likes` | M'agrada a comentaris (PK composta: un per persona). Notifica l'autor (`comment_like`) |
+| `viewer_state` | `feed_seen_at`: última vegada que has obert l'inici |
+| `author_seen` | Última vegada que has obert el perfil de cada membre |
+| `site_banner` | Una sola fila (id = 1): imatge, enllaç, interval i actiu. Només l'admin l'edita |
+
+Els comentaris ara admeten **respostes a qualsevol nivell** (fins a 20 de profunditat); la interfície sagna fins a 3 nivells.
+`new_posts_by_member()` retorna, per a cada membre, les publicacions noves des de la teva última visita (la 🔔 sobre els avatars).
+
+Les fotos de publicacions i galeria tenen una **miniatura** al costat: `<ruta>-thumb.<ext>` (≈400 px), que fan servir les graelles.
 
 Storage: buckets **privats** `avatars` (5 MB) i `photos` (8 MB), només imatges. Ruta `<uid>/<uuid>.<ext>`. L'app les serveix via `/media/<bucket>/<ruta>`, que crea una URL signada amb la sessió de l'usuari.
 

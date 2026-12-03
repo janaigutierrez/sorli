@@ -17,7 +17,7 @@ export const metadata = { title: "Moderació" };
  */
 export default async function ModerationPage() {
   const me = await requireAdmin();
-  const [{ posts }, comments] = await Promise.all([getPosts(), recentComments()]);
+  const [{ posts }, comments] = await Promise.all([getPosts({ limit: 20 }), recentComments()]);
 
   return (
     <div className="flex flex-col gap-3 md:flex-row md:items-start">

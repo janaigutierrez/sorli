@@ -109,3 +109,4 @@ docs/                  base de dades, permisos, desplegament, correus
 - [x] Fase 4: galeria, wishlist, música, Spotify
 - [x] Fase 5: administració (invitacions, membres, moderació) i revisió de seguretat
 - [x] Fase 6: visor de fotos, mòbil, correus en català, proves i documentació
+- [x] Fase 7: fils de comentaris, gatet, cercador i notificacions a la capçalera, fotos per enganxar/URL, miniatures, novetats per membre, música de la colla, banner

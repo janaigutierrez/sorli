@@ -57,3 +57,18 @@ export async function setProfileImage(
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+/** Suggeriments del cercador de la capçalera (mentre escrius). */
+export async function quickSearchMembers(query: string) {
+  await requireMember();
+  const q = String(query ?? "").trim().slice(0, 60);
+  if (!q) return [];
+  const { searchMembers } = await import("./queries");
+  const results = await searchMembers(q);
+  return results.slice(0, 8).map(({ id, username, display_name, avatar_path }) => ({
+    id,
+    username,
+    display_name,
+    avatar_path,
+  }));
+}

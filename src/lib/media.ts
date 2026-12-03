@@ -16,3 +16,8 @@ export function isOwnStoragePath(path: string, userId: string) {
     "i",
   ).test(path);
 }
+
+/** Ruta de la miniatura (≈400 px) d'una foto: <uid>/<uuid>-thumb.<ext> */
+export function thumbPath(path: string) {
+  return path.replace(/(\.[a-z0-9]+)$/i, "-thumb$1");
+}

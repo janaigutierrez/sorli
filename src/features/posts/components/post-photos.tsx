@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Lightbox } from "@/components/ui/lightbox";
+import { ThumbImage } from "@/components/ui/thumb-image";
 import { mediaUrl } from "@/lib/media";
 
 /** Fotos d'una publicació: 1 en gran, 2+ en graella. En clicar, s'obren al visor. */
@@ -31,8 +32,7 @@ export function PostPhotos({ photos }: { photos: { id: string; storage_path: str
                 className="block w-full cursor-zoom-in border border-linia"
                 aria-label={`Amplia la foto ${i + 1}`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element -- imatge privada servida via /media */}
-                <img src={srcs[i]} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+                <ThumbImage path={p.storage_path} className="aspect-square w-full object-cover" />
               </button>
             </li>
           ))}

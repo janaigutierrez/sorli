@@ -15,6 +15,8 @@ import type { Profile } from "@/types/database";
 import { Music } from "@/features/personal/components/music";
 import { Wishlist } from "@/features/personal/components/wishlist";
 import type { Playlist, Song, WishItem } from "@/features/personal/queries";
+import { MembersBox } from "@/components/layout/members-box";
+import { KittenIcon } from "@/components/ui/kitten-icon";
 
 export const metadata: Metadata = { title: "Sistema de disseny" };
 
@@ -63,8 +65,11 @@ const SAMPLE_POST: PostView = {
     { user_id: JANAI.id, username: JANAI.username, display_name: JANAI.display_name },
   ],
   comments: [
-    { id: "c1", body: "Jo ja tinc el regal 🎁", created_at: new Date(Date.now() - 3600e3).toISOString(), parent_id: null, author_id: POL.id, author: POL },
-    { id: "c2", body: "Gràcies!! 🥹", created_at: new Date(Date.now() - 1800e3).toISOString(), parent_id: "c1", author_id: JANAI.id, author: JANAI },
+    { id: "c1", body: "Jo ja tinc el regal 🎁", created_at: new Date(Date.now() - 3600e3).toISOString(), parent_id: null, author_id: POL.id, author: POL, likes: [{ user_id: JANAI.id, display_name: "Janai G" }] },
+    { id: "c2", body: "Gràcies!! 🥹", created_at: new Date(Date.now() - 1800e3).toISOString(), parent_id: "c1", author_id: JANAI.id, author: JANAI, likes: [] },
+    { id: "c3", body: "Què és? 👀", created_at: new Date(Date.now() - 1500e3).toISOString(), parent_id: "c2", author_id: MARTA.id, author: MARTA, likes: [{ user_id: POL.id, display_name: "Pol R" }, { user_id: JANAI.id, display_name: "Janai G" }] },
+    { id: "c0", body: "Primer!", created_at: new Date(Date.now() - 7000e3).toISOString(), parent_id: null, author_id: MARTA.id, author: MARTA, likes: [] },
+    { id: "c00", body: "Quin sopar més bo", created_at: new Date(Date.now() - 6000e3).toISOString(), parent_id: null, author_id: POL.id, author: POL, likes: [] },
   ],
 };
 
@@ -126,6 +131,13 @@ export default function DissenyPage() {
             </CardBody>
           </Card>
 
+          <Card>
+            <CardBody className="flex items-center gap-3 text-2xl">
+              <KittenIcon className="size-10" /> <KittenIcon filled className="size-10" />
+              <span className="text-sm">El gatet del M&apos;agrada</span>
+            </CardBody>
+          </Card>
+          <MembersBox members={[JANAI, MARTA, POL]} newCounts={{ [MARTA.id]: 2, [POL.id]: 1 }} meId={JANAI.id} />
           {/* Components REALS de la Fase 3 amb dades d'exemple */}
           <ProfileHeader profile={SAMPLE_PROFILE} isMe />
           <PostComposer viewerId={MARTA.id} wallOwnerId={JANAI.id} placeholder="Escriu alguna cosa a Janai…" />

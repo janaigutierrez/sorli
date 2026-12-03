@@ -1,17 +1,18 @@
-import Link from "next/link";
 import { Card, CardBody } from "@/components/ui/card";
+import { LoadMoreLink } from "@/components/ui/load-more-link";
 import type { PostView } from "../queries";
 import { PostCard, type Viewer } from "./post-card";
 
 export function PostList({
   posts,
   viewer,
-  nextHref,
+  moreHref,
   emptyText = "Encara no hi ha publicacions.",
 }: {
   posts: PostView[];
   viewer: Viewer;
-  nextHref?: string;
+  /** URL amb més publicacions (?mostra=N). Sense valor: no n'hi ha més. */
+  moreHref?: string;
   emptyText?: string;
 }) {
   if (posts.length === 0) {
@@ -27,14 +28,11 @@ export function PostList({
       {posts.map((post) => (
         <PostCard key={post.id} post={post} viewer={viewer} />
       ))}
-      {nextHref ? (
-        <Link
-          href={nextHref}
-          className="block border border-linia bg-paper py-2 text-center text-sm font-bold no-underline hover:bg-sorli-50"
-        >
-          Publicacions anteriors
-        </Link>
-      ) : null}
+      {moreHref ? (
+        <LoadMoreLink href={moreHref}>Carrega publicacions anteriors</LoadMoreLink>
+      ) : (
+        <p className="py-2 text-center text-xs text-tinta-suau">No hi ha més publicacions 🌊</p>
+      )}
     </div>
   );
 }

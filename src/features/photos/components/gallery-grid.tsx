@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Lightbox } from "@/components/ui/lightbox";
+import { ThumbImage } from "@/components/ui/thumb-image";
 import { mediaUrl } from "@/lib/media";
 import type { GalleryPhoto } from "../queries";
 import { DeletePhotoButton } from "./delete-photo-button";
@@ -22,8 +23,7 @@ export function GalleryGrid({ photos, canDelete }: { photos: GalleryPhoto[]; can
               className="block w-full cursor-zoom-in border border-linia bg-fons"
               aria-label={`Amplia la foto ${i + 1}`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- imatge privada servida via /media */}
-              <img src={srcs[i]} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+              <ThumbImage path={p.storage_path} className="aspect-square w-full object-cover" />
             </button>
             {p.post_id ? (
               <Link href={`/publicacio/${p.post_id}`} className="mt-0.5 block text-center text-[10px]">

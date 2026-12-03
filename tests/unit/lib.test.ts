@@ -88,3 +88,31 @@ describe("artista de Spotify", async () => {
     assert.equal(parseSpotifyArtist("<html></html>"), null);
   });
 });
+
+describe("protecció SSRF (importar imatges per URL)", async () => {
+  const { isAllowedExternalUrl, isPrivateIp } = await import("../../src/lib/ssrf.ts");
+  test("IPs internes bloquejades", () => {
+    for (const ip of ["127.0.0.1", "10.1.2.3", "172.16.0.1", "172.31.255.255", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "::1", "fd00::1", "fe80::1", "::ffff:127.0.0.1", "no-es-ip"]) {
+      assert.ok(isPrivateIp(ip), ip);
+    }
+  });
+  test("IPs públiques permeses", () => {
+    for (const ip of ["8.8.8.8", "151.101.1.1", "172.32.0.1", "2a00:1450:4003:80e::200e"]) assert.ok(!isPrivateIp(ip), ip);
+  });
+  test("URLs", () => {
+    assert.ok(isAllowedExternalUrl("https://i.imgur.com/x.jpg"));
+    for (const bad of ["file:///etc/passwd", "ftp://x.com/a.jpg", "http://localhost/a.png", "http://127.0.0.1/a.png", "http://[::1]/a.png", "https://user:pw@x.com/a.png", "http://x.com:8080/a.png", "javascript:alert(1)", "no-url"]) {
+      assert.equal(isAllowedExternalUrl(bad), null, bad);
+    }
+  });
+});
+
+describe("miniatures", async () => {
+  const { thumbPath, isOwnStoragePath } = await import("../../src/lib/media.ts");
+  test("ruta de la miniatura i validació", () => {
+    const uid = "8a6e0804-2bd0-4672-b79d-d97027f9071a";
+    const p = `${uid}/0f8fad5b-d9cb-469f-a165-70867728950e.webp`;
+    assert.equal(thumbPath(p), `${uid}/0f8fad5b-d9cb-469f-a165-70867728950e-thumb.webp`);
+    assert.ok(isOwnStoragePath(thumbPath(p), uid));
+  });
+});

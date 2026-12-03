@@ -68,6 +68,7 @@ select pg_temp.expect_error('B es fa admin editant el perfil', $q$update public.
 select pg_temp.expect('B edita la seva bio', 'hola', $q$update public.profiles set bio = 'hola' where id = 'bbbbbbbb-0000-0000-0000-00000000000b' returning bio$q$);
 select pg_temp.expect('B no pot editar el perfil d''A (0 files)', '0', $q$with u as (update public.profiles set bio = 'hack' where id = 'aaaaaaaa-0000-0000-0000-00000000000a' returning 1) select count(*)::text from u$q$);
 select pg_temp.expect('B no veu invitacions', '0', $q$select count(*)::text from public.invitations$q$);
+select pg_temp.expect('B no pot editar el banner (0 files)', '0', $q$with u as (update public.site_banner set active = true returning 1) select count(*)::text from u$q$);
 select pg_temp.expect_error('B crida funció d''admin', $q$select public.admin_list_members()$q$);
 select pg_temp.expect_error('wishlist amb enllaç javascript:', $q$insert into public.wishlist_items (owner_id, name, url) values ('bbbbbbbb-0000-0000-0000-00000000000b', 'x', 'javascript:alert(1)')$q$);
 select pg_temp.expect_error('playlist que no és de Spotify', $q$insert into public.playlists (owner_id, title, spotify_url) values ('bbbbbbbb-0000-0000-0000-00000000000b', 'x', 'https://evil.com/playlist/37i9dQZF1DX76Wlfdnj7AP')$q$);
@@ -79,8 +80,12 @@ select pg_temp.expect('A fa m''agrada', '1', $q$with i as (insert into public.li
 select pg_temp.expect_error('m''agrada doble', $q$insert into public.likes (post_id, user_id) select id, 'aaaaaaaa-0000-0000-0000-00000000000a' from public.posts where wall_owner_id = 'aaaaaaaa-0000-0000-0000-00000000000a' limit 1$q$);
 select pg_temp.expect('A comenta', '1', $q$with i as (insert into public.comments (id, post_id, author_id, body) select 'cccccccc-0000-0000-0000-000000000001', id, 'aaaaaaaa-0000-0000-0000-00000000000a', 'Gràcies' from public.posts where wall_owner_id = 'aaaaaaaa-0000-0000-0000-00000000000a' limit 1 returning 1) select count(*)::text from i$q$);
 select pg_temp.expect('A respon (1r nivell)', '1', $q$with i as (insert into public.comments (id, post_id, author_id, parent_id, body) select 'cccccccc-0000-0000-0000-000000000002', post_id, author_id, id, 'resposta' from public.comments where id = 'cccccccc-0000-0000-0000-000000000001' returning 1) select count(*)::text from i$q$);
-select pg_temp.expect_error('resposta de 2n nivell', $q$insert into public.comments (post_id, author_id, parent_id, body) select post_id, author_id, id, 'x' from public.comments where id = 'cccccccc-0000-0000-0000-000000000002'$q$);
 select pg_temp.expect_error('reassignar una notificació', $q$update public.notifications set recipient_id = 'bbbbbbbb-0000-0000-0000-00000000000b'$q$);
+
+select pg_temp.expect('A fa m''agrada a un comentari', '1', $q$with i as (insert into public.comment_likes (comment_id, user_id) values ('cccccccc-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-00000000000a') returning 1) select count(*)::text from i$q$);
+select pg_temp.expect_error('m''agrada a comentari en nom d''un altre', $q$insert into public.comment_likes (comment_id, user_id) values ('cccccccc-0000-0000-0000-000000000002', 'bbbbbbbb-0000-0000-0000-00000000000b')$q$);
+select pg_temp.expect('resposta de 3r nivell (fils)', '1', $q$with i as (insert into public.comments (post_id, author_id, parent_id, body) select post_id, author_id, id, 'nivell 3' from public.comments where id = 'cccccccc-0000-0000-0000-000000000002' returning 1) select count(*)::text from i$q$);
+select pg_temp.expect('admin edita el banner', 'true', $q$update public.site_banner set interval_minutes = 7 where id = 1 returning (interval_minutes = 7)::text$q$);
 
 -- ─── Admin ──────────────────────────────────────────────────────
 select pg_temp.expect('admin veu membres amb correu', '2', $q$select count(*)::text from public.admin_list_members() where email like '%@test.cat'$q$);

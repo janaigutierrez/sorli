@@ -3,9 +3,13 @@ import Link from "next/link";
 import { MembersBox } from "@/components/layout/members-box";
 import { PageShell } from "@/components/layout/page-shell";
 import { Card, CardBody } from "@/components/ui/card";
+import { MarkFeedSeen } from "@/features/members/components/mark-seen";
+import { getNewPostsByMember } from "@/features/members/queries";
+import { CollaMusicBox } from "@/features/personal/components/colla-music-box";
+import { getRecentSongs } from "@/features/personal/queries";
 import { PostComposer } from "@/features/posts/components/post-composer";
 import { PostList } from "@/features/posts/components/post-list";
-import { getPosts } from "@/features/posts/queries";
+import { getPosts, PAGE_SIZE, parseShown } from "@/features/posts/queries";
 import { MemberAvatar } from "@/features/profiles/components/member-link";
 import { listMembers } from "@/features/profiles/queries";
 import { requireMember } from "@/lib/auth";
@@ -14,12 +18,13 @@ export const metadata: Metadata = { title: "Inici" };
 
 export default async function HomePage({ searchParams }: PageProps<"/inici">) {
   const me = await requireMember();
-  const { abans } = await searchParams;
-  const before = typeof abans === "string" ? abans : undefined;
+  const { mostra } = await searchParams;
 
-  const [{ posts, nextCursor }, members] = await Promise.all([
-    getPosts({ before }),
+  const [{ posts, hasMore, shown }, members, newCounts, songs] = await Promise.all([
+    getPosts({ limit: parseShown(mostra) }),
     listMembers(),
+    getNewPostsByMember(),
+    getRecentSongs(5),
   ]);
 
   return (
@@ -36,29 +41,31 @@ export default async function HomePage({ searchParams }: PageProps<"/inici">) {
           <SideLink href={`/perfil/${me.username}`}>El meu mur</SideLink>
           <SideLink href={`/perfil/${me.username}/fotos`}>Fotos</SideLink>
           <SideLink href={`/perfil/${me.username}/wishes`}>Wishes</SideLink>
-          <SideLink href={`/perfil/${me.username}/musica`}>Música</SideLink>
+          <SideLink href="/musica">Música de la colla</SideLink>
           <SideLink href="/notificacions">Notificacions</SideLink>
           {me.role === "admin" ? <SideLink href="/admin">⚙️ Administració</SideLink> : null}
         </nav>
       }
-      right={<MembersBox members={members} />}
+      right={
+        <div className="space-y-3">
+          <MembersBox members={members} newCounts={newCounts} meId={me.id} />
+          <CollaMusicBox songs={songs} />
+        </div>
+      }
     >
+      {/* Després de pintar: les novetats es comptaran a partir d'ara */}
+      <MarkFeedSeen />
       <div className="space-y-3">
-        {!before ? (
-          <>
-            <Card>
-              <CardBody className="py-2">
-                <h1 className="text-xl font-bold text-sorli-800">Benvinguts a Sorli</h1>
-              </CardBody>
-            </Card>
-            <PostComposer viewerId={me.id} wallOwnerId={me.id} />
-          </>
-        ) : null}
-
+        <Card>
+          <CardBody className="py-2">
+            <h1 className="text-xl font-bold text-sorli-800">Benvinguts a Sorli</h1>
+          </CardBody>
+        </Card>
+        <PostComposer viewerId={me.id} wallOwnerId={me.id} />
         <PostList
           posts={posts}
           viewer={{ id: me.id, role: me.role }}
-          nextHref={nextCursor ? `/inici?abans=${encodeURIComponent(nextCursor)}` : undefined}
+          moreHref={hasMore ? `/inici?mostra=${shown + PAGE_SIZE}` : undefined}
           emptyText="Encara no hi ha res. Sigues el primer a publicar!"
         />
       </div>
@@ -66,15 +73,7 @@ export default async function HomePage({ searchParams }: PageProps<"/inici">) {
   );
 }
 
-function SideLink({
-  href,
-  active,
-  children,
-}: {
-  href: string;
-  active?: boolean;
-  children: React.ReactNode;
-}) {
+function SideLink({ href, active, children }: { href: string; active?: boolean; children: React.ReactNode }) {
   return (
     <Link
       href={href}

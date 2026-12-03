@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
-import type { MediaBucket } from "@/lib/media";
+import { thumbPath, type MediaBucket } from "@/lib/media";
 
 export const ACCEPTED_IMAGES = "image/jpeg,image/png,image/webp,image/gif";
 const MAX_INPUT_BYTES = 25 * 1024 * 1024;
@@ -57,11 +57,13 @@ async function compress(file: File, maxSide: number): Promise<{ blob: Blob; ext:
  */
 export async function uploadImage(
   file: File,
-  { bucket, userId, maxSide = 1600, suffix }: {
+  { bucket, userId, maxSide = 1600, suffix, thumb = false }: {
     bucket: MediaBucket;
     userId: string;
     maxSide?: number;
     suffix?: string;
+    /** Genera també una miniatura de 400 px (<ruta>-thumb.<ext>) per a les graelles. */
+    thumb?: boolean;
   },
 ) {
   if (!ACCEPTED_IMAGES.split(",").includes(file.type)) {
@@ -78,11 +80,35 @@ export async function uploadImage(
     .upload(path, blob, { contentType: blob.type || file.type, cacheControl: "31536000" });
 
   if (error) throw new Error("No s'ha pogut pujar la imatge. Torna-ho a provar.");
+
+  if (thumb && file.type !== "image/gif") {
+    // Si la miniatura falla no passa res: la graella farà servir la foto gran.
+    try {
+      const small = await compress(file, 400);
+      await supabase.storage
+        .from(bucket)
+        .upload(thumbPath(path), small.blob, { contentType: small.blob.type, cacheControl: "31536000" });
+    } catch {
+      /* sense miniatura */
+    }
+  }
   return path;
 }
 
 /** Esborra fitxers pujats que al final no s'han fet servir (millor esforç). */
 export async function discardUploads(bucket: MediaBucket, paths: string[]) {
   if (paths.length === 0) return;
-  await createClient().storage.from(bucket).remove(paths);
+  await createClient().storage.from(bucket).remove([...paths, ...paths.map(thumbPath)]);
+}
+
+/** Converteix una imatge d'una URL externa en un File (via el servidor de Sorli). */
+export async function fileFromUrl(url: string): Promise<File> {
+  const res = await fetch(`/api/importa-imatge?url=${encodeURIComponent(url.trim())}`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(body?.error ?? "No s'ha pogut descarregar la imatge.");
+  }
+  const blob = await res.blob();
+  const ext = blob.type.split("/")[1] ?? "jpg";
+  return new File([blob], `imatge.${ext}`, { type: blob.type });
 }

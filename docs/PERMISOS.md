@@ -35,6 +35,9 @@ Totes les polítiques RLS es basen en aquestes dues funcions. Si algun dia cal m
 | `photos` / `post_photos` | res | Llegir: membres. Crear: només fotos pròpies (a la carpeta pròpia) i als posts propis. Esborrar: propietari o admin |
 | `notifications` | res | Només les pròpies: llegir, marcar com a llegides (`read_at`) i esborrar |
 | `wishlist_items`, `songs`, `playlists` | res | Llegir: membres. Crear/editar: propietari. Esborrar: propietari o admin |
+| `comment_likes` | res | Llegir: membres. Crear/esborrar: només el propi |
+| `viewer_state`, `author_seen` | res | Només les files pròpies |
+| `site_banner` | res | Llegir: membres. Editar: admin |
 | Storage `avatars`, `photos` | res | Llegir: membres actius. Escriure: només a `<uid>/…`. Esborrar: propietari o admin |
 
 `username`, `role`, `status` i `invitation_id` **no es poden modificar des del client** (privilegis de columna). Els canvis de rol i suspensions es faran amb funcions d'admin a la Fase 5.
@@ -85,3 +88,10 @@ Cookies de sessió: `SameSite=Lax`, `Secure` en producció. No són `HttpOnly` p
 - **SMTP propi** (p. ex. Gmail amb contrasenya d'aplicació) perquè els correus arribin a tots els membres.
 - **Site URL / Redirect URLs** → `https://sorli.netlify.app`.
 - **Leaked password protection** (si el pla ho permet).
+
+## Importar imatges per URL (`/api/importa-imatge`)
+
+El servidor descarrega la imatge i la torna al navegador del membre, que la comprimeix i la puja com qualsevol foto. Proteccions (vegeu `src/lib/ssrf.ts`, amb proves):
+- Només membres actius; només `http(s)`, sense usuari/contrasenya a la URL ni ports estranys.
+- Es resol el domini i es **rebutja qualsevol IP interna** (xarxa local, localhost, metadades del núvol…), també a cada redirecció (màx. 3).
+- Només `image/jpeg|png|webp|gif`, màxim 10 MB (llegit amb límit, encara que el servidor menteixi), 8 s de temps màxim.

@@ -378,6 +378,100 @@ export type Database = {
         };
         Relationships: [{ foreignKeyName: "wishlist_items_owner_id_fkey"; columns: ["owner_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }];
       };
+      author_seen: {
+        Row: {
+          author_id: string;
+          seen_at: string;
+          viewer_id: string;
+        };
+        Insert: {
+          author_id: string;
+          seen_at?: string;
+          viewer_id: string;
+        };
+        Update: {
+          author_id?: string;
+          seen_at?: string;
+          viewer_id?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "author_seen_author_id_fkey"; columns: ["author_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "author_seen_viewer_id_fkey"; columns: ["viewer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      comment_likes: {
+        Row: {
+          comment_id: string;
+          created_at: string;
+          user_id: string;
+        };
+        Insert: {
+          comment_id: string;
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          comment_id?: string;
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "comment_likes_comment_id_fkey"; columns: ["comment_id"]; isOneToOne: false; referencedRelation: "comments"; referencedColumns: ["id"] },
+          { foreignKeyName: "comment_likes_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      site_banner: {
+        Row: {
+          active: boolean;
+          alt_text: string | null;
+          id: number;
+          image_path: string | null;
+          interval_minutes: number;
+          link_url: string | null;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          active?: boolean;
+          alt_text?: string | null;
+          id?: number;
+          image_path?: string | null;
+          interval_minutes?: number;
+          link_url?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          active?: boolean;
+          alt_text?: string | null;
+          id?: number;
+          image_path?: string | null;
+          interval_minutes?: number;
+          link_url?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "site_banner_updated_by_fkey"; columns: ["updated_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      viewer_state: {
+        Row: {
+          feed_seen_at: string;
+          viewer_id: string;
+        };
+        Insert: {
+          feed_seen_at?: string;
+          viewer_id: string;
+        };
+        Update: {
+          feed_seen_at?: string;
+          viewer_id?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "viewer_state_viewer_id_fkey"; columns: ["viewer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -414,11 +508,14 @@ export type Database = {
         Returns: string;
       };
       delete_my_account: { Args: never; Returns: undefined };
+      mark_author_seen: { Args: { p_author: string }; Returns: undefined };
+      mark_feed_seen: { Args: never; Returns: undefined };
+      new_posts_by_member: { Args: never; Returns: { author_id: string; new_count: number }[] };
     };
     Enums: {
       member_role: "admin" | "member";
       member_status: "active" | "suspended";
-      notification_type: "wall_post" | "comment" | "reply" | "like";
+      notification_type: "wall_post" | "comment" | "reply" | "like" | "comment_like";
     };
     CompositeTypes: { [_ in never]: never };
   };

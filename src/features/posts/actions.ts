@@ -68,6 +68,24 @@ export async function setLike(postId: string, liked: boolean): Promise<ActionRes
   return { ok: true };
 }
 
+// ─── M'agrada a comentaris ─────────────────────────────────────
+export async function setCommentLike(commentId: string, liked: boolean): Promise<ActionResult> {
+  const me = await requireMember();
+  if (!uuid.safeParse(commentId).success) return fail("Comentari no vàlid.");
+
+  const supabase = await createClient();
+  const { error } = liked
+    ? await supabase.from("comment_likes").upsert(
+        { comment_id: commentId, user_id: me.id },
+        { onConflict: "comment_id,user_id", ignoreDuplicates: true },
+      )
+    : await supabase.from("comment_likes").delete().eq("comment_id", commentId).eq("user_id", me.id);
+
+  if (error) return fail("No s'ha pogut desar el m'agrada.");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 // ─── Comentaris ────────────────────────────────────────────────
 const commentSchema = z.object({
   postId: uuid,

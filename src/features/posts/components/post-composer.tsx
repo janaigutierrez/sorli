@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import { Notice, Textarea } from "@/components/ui/form";
-import { ACCEPTED_IMAGES, discardUploads, uploadImage } from "@/lib/images";
+import { ImagePickerDialog, imagesFromClipboard } from "@/components/ui/image-picker-dialog";
+import { discardUploads, uploadImage } from "@/lib/images";
 import { createPost } from "../actions";
 
 const MAX_PHOTOS = 10;
@@ -20,22 +21,18 @@ export function PostComposer({
   placeholder?: string;
 }) {
   const router = useRouter();
-  const fileInput = useRef<HTMLInputElement>(null);
   const [body, setBody] = useState("");
   const [files, setFiles] = useState<{ file: File; preview: string }[]>([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  function addFiles(list: FileList | null) {
-    if (!list) return;
-    const incoming = [...list].slice(0, MAX_PHOTOS - files.length);
-    if (list.length > incoming.length) setError(`Màxim ${MAX_PHOTOS} fotos per publicació.`);
-    setFiles((prev) => [
-      ...prev,
-      ...incoming.map((file) => ({ file, preview: URL.createObjectURL(file) })),
-    ]);
-    if (fileInput.current) fileInput.current.value = "";
+  function addFiles(list: File[]) {
+    const room = MAX_PHOTOS - files.length;
+    const incoming = list.slice(0, room);
+    setError(list.length > room ? `Màxim ${MAX_PHOTOS} fotos per publicació.` : null);
+    setFiles((prev) => [...prev, ...incoming.map((file) => ({ file, preview: URL.createObjectURL(file) }))]);
   }
 
   function removeFile(i: number) {
@@ -55,7 +52,7 @@ export function PostComposer({
       try {
         for (const [i, { file }] of files.entries()) {
           setStatus(files.length > 1 ? `Pujant fotos (${i + 1}/${files.length})…` : "Pujant la foto…");
-          uploaded.push(await uploadImage(file, { bucket: "photos", userId: viewerId }));
+          uploaded.push(await uploadImage(file, { bucket: "photos", userId: viewerId, thumb: true }));
         }
         setStatus("Publicant…");
         const res = await createPost({ wallOwnerId, body, photoPaths: uploaded });
@@ -86,6 +83,14 @@ export function PostComposer({
             id={`composer-${wallOwnerId}`}
             value={body}
             onChange={(e) => setBody(e.target.value)}
+            onPaste={(e) => {
+              // Ctrl+V d'una imatge directament al text: s'afegeix com a foto.
+              const images = imagesFromClipboard(e);
+              if (images.length) {
+                e.preventDefault();
+                addFiles(images);
+              }
+            }}
             placeholder={placeholder}
             maxLength={5000}
             disabled={pending}
@@ -112,20 +117,10 @@ export function PostComposer({
           ) : null}
 
           <div className="flex items-center justify-between gap-2">
-            <input
-              ref={fileInput}
-              type="file"
-              accept={ACCEPTED_IMAGES}
-              multiple
-              className="sr-only"
-              id={`photos-${wallOwnerId}`}
-              onChange={(e) => addFiles(e.target.files)}
-              disabled={pending || files.length >= MAX_PHOTOS}
-            />
             <Button
               variant="secundari"
               size="sm"
-              onClick={() => fileInput.current?.click()}
+              onClick={() => setPickerOpen(true)}
               disabled={pending || files.length >= MAX_PHOTOS}
             >
               📷 Afegeix fotos
@@ -138,6 +133,12 @@ export function PostComposer({
             </div>
           </div>
         </form>
+        <ImagePickerDialog
+          open={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          onAdd={addFiles}
+          max={MAX_PHOTOS - files.length}
+        />
       </CardBody>
     </Card>
   );

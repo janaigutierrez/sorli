@@ -2,37 +2,40 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { GearIcon, HomeIcon, UserIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
 export function NavLinks({ profileHref }: { profileHref: string }) {
   const pathname = usePathname();
 
   const links = [
-    { href: "/inici", label: "Inici", short: "Inici", isActive: pathname === "/inici" },
+    { href: "/inici", label: "Inici", icon: HomeIcon, isActive: pathname === "/inici" },
     {
       href: profileHref,
       label: "El meu perfil",
-      short: "Perfil",
+      icon: UserIcon,
       isActive: pathname === profileHref || pathname.startsWith(`${profileHref}/`),
     },
-    { href: "/cercador", label: "Cercador", short: "Cerca", isActive: pathname === "/cercador" },
-    { href: "/ajustos", label: "Ajustos", short: "Ajustos", isActive: pathname === "/ajustos" },
+    { href: "/ajustos", label: "Ajustos", icon: GearIcon, isActive: pathname === "/ajustos" },
   ];
 
   return (
     <nav aria-label="Principal" className="ml-auto flex items-center">
-      {links.map((l) => (
+      {links.map(({ href, label, icon: Icon, isActive }) => (
         <Link
-          key={l.href}
-          href={l.href}
-          aria-current={l.isActive ? "page" : undefined}
+          key={href}
+          href={href}
+          title={label}
+          aria-label={label}
+          aria-current={isActive ? "page" : undefined}
           className={cn(
-            "px-2 py-1 text-sm font-bold text-white no-underline hover:bg-sorli-700 hover:no-underline sm:px-2.5",
-            l.isActive && "bg-sorli-700",
+            "flex h-[30px] items-center gap-1.5 px-2 text-sm font-bold text-white no-underline hover:bg-sorli-700 hover:no-underline",
+            isActive && "bg-sorli-700",
           )}
         >
-          <span className="sm:hidden">{l.short}</span>
-          <span className="hidden sm:inline">{l.label}</span>
+          <Icon />
+          {/* El nom només a pantalles amples; al mòbil, només la icona */}
+          <span className="hidden md:inline">{label}</span>
         </Link>
       ))}
     </nav>

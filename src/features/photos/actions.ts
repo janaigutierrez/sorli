@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fail, type ActionResult } from "@/lib/action-result";
 import { requireMember } from "@/lib/auth";
-import { isOwnStoragePath } from "@/lib/media";
+import { isOwnStoragePath, thumbPath } from "@/lib/media";
 import { createClient } from "@/lib/supabase/server";
 
 /** Registra a la galeria fotos ja pujades a Storage des del navegador. */
@@ -40,7 +40,9 @@ export async function deletePhoto(photoId: string): Promise<ActionResult> {
     .select("storage_path");
   if (error || !data?.length) return fail("No tens permís per esborrar aquesta foto.");
 
-  await supabase.storage.from("photos").remove(data.map((d) => d.storage_path));
+  await supabase.storage
+    .from("photos")
+    .remove(data.flatMap((d) => [d.storage_path, thumbPath(d.storage_path)]));
   revalidatePath("/", "layout");
   return { ok: true };
 }

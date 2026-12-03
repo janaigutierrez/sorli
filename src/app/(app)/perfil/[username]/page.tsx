@@ -2,24 +2,24 @@ import { notFound } from "next/navigation";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { PostComposer } from "@/features/posts/components/post-composer";
 import { PostList } from "@/features/posts/components/post-list";
-import { getPosts } from "@/features/posts/queries";
+import { getPosts, PAGE_SIZE, parseShown } from "@/features/posts/queries";
 import { getProfileByUsername } from "@/features/profiles/queries";
 import { requireMember } from "@/lib/auth";
 import { formatBirthday } from "@/lib/dates";
+import { MarkAuthorSeen } from "@/features/members/components/mark-seen";
 
 /** Pestanya "Mur". */
 export default async function WallPage({ params, searchParams }: PageProps<"/perfil/[username]">) {
   const me = await requireMember();
   const { username } = await params;
-  const { abans } = await searchParams;
-  const before = typeof abans === "string" ? abans : undefined;
+  const { mostra } = await searchParams;
 
   const profile = await getProfileByUsername(username);
   if (!profile) notFound();
   const isMe = profile.id === me.id;
   const firstName = profile.display_name.split(" ")[0];
 
-  const { posts, nextCursor } = await getPosts({ wallOwnerId: profile.id, before });
+  const { posts, hasMore, shown } = await getPosts({ wallOwnerId: profile.id, limit: parseShown(mostra) });
 
   return (
     <div className="flex flex-col gap-3 md:flex-row md:items-start">
@@ -40,22 +40,17 @@ export default async function WallPage({ params, searchParams }: PageProps<"/per
         </Card>
       </aside>
 
+      {!isMe ? <MarkAuthorSeen authorId={profile.id} /> : null}
       <div className="min-w-0 flex-1 space-y-3">
-        {!before ? (
-          <PostComposer
-            viewerId={me.id}
-            wallOwnerId={profile.id}
-            placeholder={isMe ? "Què hi ha de nou?" : `Escriu alguna cosa a ${firstName}…`}
-          />
-        ) : null}
+        <PostComposer
+          viewerId={me.id}
+          wallOwnerId={profile.id}
+          placeholder={isMe ? "Què hi ha de nou?" : `Escriu alguna cosa a ${firstName}…`}
+        />
         <PostList
           posts={posts}
           viewer={{ id: me.id, role: me.role }}
-          nextHref={
-            nextCursor
-              ? `/perfil/${profile.username}?abans=${encodeURIComponent(nextCursor)}`
-              : undefined
-          }
+          moreHref={hasMore ? `/perfil/${profile.username}?mostra=${shown + PAGE_SIZE}` : undefined}
           emptyText={isMe ? "El teu mur és buit. Escriu-hi alguna cosa!" : `El mur de ${firstName} és buit.`}
         />
       </div>

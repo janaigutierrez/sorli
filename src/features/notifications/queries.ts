@@ -23,7 +23,9 @@ export const getUnreadCount = cache(async () => {
   return count ?? 0;
 });
 
-export async function getNotifications(limit = 50) {
+export const NOTIFICATIONS_PAGE = 20;
+
+export async function getNotifications(limit = NOTIFICATIONS_PAGE) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("notifications")
@@ -31,7 +33,14 @@ export async function getNotifications(limit = 50) {
       "id, type, post_id, read_at, created_at, actor:profiles!notifications_actor_id_fkey(id, username, display_name, avatar_path)",
     )
     .order("created_at", { ascending: false })
-    .limit(limit)
+    .limit(Math.min(Math.max(1, limit), 300))
     .returns<NotificationView[]>();
   return data ?? [];
+}
+
+/** Pàgina de notificacions amb "Carrega'n més" (?mostra=N). */
+export async function getNotificationsPage(shown: number) {
+  const max = Math.min(Math.max(NOTIFICATIONS_PAGE, Math.floor(shown) || NOTIFICATIONS_PAGE), 300);
+  const rows = await getNotifications(max + 1);
+  return { notifications: rows.slice(0, max), hasMore: rows.length > max, shown: max };
 }
